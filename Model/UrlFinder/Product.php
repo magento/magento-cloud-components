@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace Magento\CloudComponents\Model\UrlFinder;
 
+use Magento\Catalog\Model\Product\Attribute\Source\Status as ProductStatus;
 use Magento\Catalog\Model\Product\Visibility as ProductVisibility;
 use Magento\Catalog\Model\ResourceModel\Product\CollectionFactory;
 use Magento\Catalog\Model\ResourceModel\Product\Collection;
@@ -50,6 +51,11 @@ class Product implements CloudUrlFinderInterface
     private $productVisibility;
 
     /**
+     * @var ProductStatus
+     */
+    private $productStatus;
+
+    /**
      * @var integer
      */
     private $productLimit;
@@ -58,6 +64,7 @@ class Product implements CloudUrlFinderInterface
      * @param UrlFixer $urlFixer
      * @param CollectionFactory $productCollectionFactory
      * @param ProductVisibility $productVisibility
+     * @param ProductStatus $productStatus
      * @param StoreInterface[] $stores
      * @param array $productSku
      * @param int $productLimit
@@ -67,6 +74,7 @@ class Product implements CloudUrlFinderInterface
         // @phpstan-ignore-next-line
         CollectionFactory $productCollectionFactory,
         ProductVisibility $productVisibility,
+        ProductStatus $productStatus,
         array $stores,
         array $productSku = [],
         int $productLimit = self::PRODUCT_LIMIT
@@ -74,6 +82,7 @@ class Product implements CloudUrlFinderInterface
         $this->urlFixer = $urlFixer;
         $this->productCollectionFactory = $productCollectionFactory;
         $this->productVisibility = $productVisibility;
+        $this->productStatus = $productStatus;
         $this->stores = $stores;
         $this->productSku = $productSku;
         $this->productLimit = $productLimit;
@@ -111,6 +120,7 @@ class Product implements CloudUrlFinderInterface
         $collection = $this->productCollectionFactory->create();
         $collection->addStoreFilter($storeId);
         $collection->setVisibility($this->productVisibility->getVisibleInSiteIds());
+        $collection->addAttributeToFilter('status', ['in' => $this->productStatus->getVisibleStatusIds()]);
 
         if (count($this->productSku)) {
             $collection->addAttributeToFilter('sku', $this->productSku);

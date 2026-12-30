@@ -7,7 +7,8 @@ declare(strict_types=1);
 
 namespace Magento\CloudComponents\Test\Unit\Model;
 
-use Magento\CloudComponents\Model\UrlFinder\Entity;
+use Magento\CloudComponents\Model\UrlFinder\Category;
+use Magento\CloudComponents\Model\UrlFinder\CmsPage;
 use Magento\CloudComponents\Model\UrlFinder\Product;
 use Magento\CloudComponents\Model\UrlFinderFactory;
 use Magento\CloudComponents\Model\UrlFinderInterface;
@@ -43,18 +44,35 @@ class UrlFinderFactoryTest extends TestCase
         $this->urlFinderFactory = new UrlFinderFactory($this->objectManagerMock);
     }
 
-    public function testCreateCategoryOrCmsPageEntity(): void
+    public function testCreateCategoryEntity(): void
     {
         $this->objectManagerMock->expects($this->once())
             ->method('create')
-            ->with(Entity::class, [
-                'entityType' => 'category',
+            ->with(Category::class, [
                 'stores' => ['store1'],
             ])
             ->willReturn($this->createMock(UrlFinderInterface::class));
 
         $this->urlFinderFactory->create('category', [
             'stores' => ['store1'],
+            'productSku' => ['sku1', 'sku2'],
+            'productLimit' => 100
+        ]);
+    }
+
+    public function testCreateCmsPageEntity(): void
+    {
+        $this->objectManagerMock->expects($this->once())
+            ->method('create')
+            ->with(CmsPage::class, [
+                'stores' => ['store1'],
+            ])
+            ->willReturn($this->createMock(UrlFinderInterface::class));
+
+        $this->urlFinderFactory->create('cms-page', [
+            'stores' => ['store1'],
+            'productSku' => ['sku1', 'sku2'],
+            'productLimit' => 100
         ]);
     }
 
