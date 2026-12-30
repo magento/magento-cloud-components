@@ -26,8 +26,8 @@ class UrlFinderFactory
      * @var array
      */
     private static $classMap = [
-        Rewrite::ENTITY_TYPE_CMS_PAGE => UrlFinder\Entity::class,
-        Rewrite::ENTITY_TYPE_CATEGORY => UrlFinder\Entity::class,
+        Rewrite::ENTITY_TYPE_CMS_PAGE => UrlFinder\CmsPage::class,
+        Rewrite::ENTITY_TYPE_CATEGORY => UrlFinder\Category::class,
         Rewrite::ENTITY_TYPE_PRODUCT => UrlFinder\Product::class,
     ];
 
@@ -52,17 +52,13 @@ class UrlFinderFactory
             throw new \UnexpectedValueException('Wrong entity type.');
         }
 
+        $arguments = ['stores' => $data['stores']];
+
         if ($entityType === Rewrite::ENTITY_TYPE_PRODUCT) {
-            return $this->objectManager->create(self::$classMap[$entityType], [
-                'stores' => $data['stores'],
-                'productSku' => $data['productSku'],
-                'productLimit' => $data['productLimit']
-            ]);
+            $arguments['productSku'] = $data['productSku'];
+            $arguments['productLimit'] = $data['productLimit'];
         }
 
-        return $this->objectManager->create(self::$classMap[$entityType], [
-            'entityType' => $entityType,
-            'stores' => $data['stores']
-        ]);
+        return $this->objectManager->create(self::$classMap[$entityType], $arguments);
     }
 }

@@ -150,6 +150,8 @@ class ConfigShowEntityUrlsCommand extends Command
     }
 
     /**
+     * Returns enabled stores by given store ids or all enabled stores if store ids weren't provided
+     *
      * @param InputInterface $input
      * @return StoreInterface[]
      * @throws NoSuchEntityException
@@ -167,7 +169,9 @@ class ConfigShowEntityUrlsCommand extends Command
             $stores = $this->storeManager->getStores();
         }
 
-        return $stores;
+        return array_filter($stores, static function (StoreInterface $store): bool {
+            return (bool)$store->getIsActive();
+        });
     }
 
     /**
